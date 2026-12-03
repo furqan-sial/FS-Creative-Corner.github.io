@@ -455,8 +455,41 @@ var SUPABASE_KEY="sb_publishable__14L9L8EfaJzQJpeyvJxqA_oiSGWveJ"; /* paste your
 var lastTracked="";
 function sb(path,opt){opt=opt||{};var h={"apikey":SUPABASE_KEY,"Content-Type":"application/json"};if(SUPABASE_KEY.indexOf("eyJ")===0)h["Authorization"]="Bearer "+SUPABASE_KEY;if(opt.body)h["Prefer"]="return=minimal";return fetch(SUPABASE_URL+"/rest/v1/"+path,{method:opt.method||"GET",headers:h,body:opt.body?JSON.stringify(opt.body):undefined,keepalive:!!opt.body})}
 function deviceType(){var ua=navigator.userAgent||"";if(/bot|crawl|spider|slurp|headless|preview/i.test(ua))return null;if(/ipad|tablet/i.test(ua))return "tablet";if(/mobi|android|iphone/i.test(ua))return "mobile";return "desktop"}
-function track(p){if(!SUPABASE_KEY||navigator.doNotTrack==="1")return;var dev=deviceType();if(!dev)return;var host=null;if(lastTracked===""&&document.referrer){try{host=new URL(document.referrer).hostname.slice(0,120)||null}catch(e){}}sb("visits",{method:"POST",body:{path:"/"+p,device:dev,referrer_host:host}}).catch(function(){})}
-function saveApi(d){if(!SUPABASE_KEY)return;sb("messages",{method:"POST",body:{name:d.name.slice(0,100),email:d.email.slice(0,200),topic:(d.topic||"").slice(0,60),message:d.message.slice(0,2000)}}).catch(function(){})}
+function track(p) {
+  if (!SUPABASE_KEY || navigator.doNotTrack === "1" || typeof sb !== "function")
+    return;
+  var dev = deviceType();
+  if (!dev)
+    return;
+  var host = null;
+  if (lastTracked === "" && document.referrer) {
+    try {
+      host = new URL(document.referrer).hostname.slice(0, 120) || null;
+    } catch (e) {}
+  }
+  sb("visits", {
+    method: "POST",
+    body: {
+      path: "/" + p,
+      device: dev,
+      referrer_host: host
+    }
+  }).catch(function() {});
+}
+
+function saveApi(d) {
+  if (!SUPABASE_KEY || typeof sb !== "function")
+    return Promise.resolve();
+  return sb("messages", {
+    method: "POST",
+    body: {
+      name: d.name.slice(0, 100),
+      email: d.email.slice(0, 200),
+      message: d.message.slice(0, 2000)
+    }
+  });
+}
+  function saveApi(d){if(!SUPABASE_KEY)return;sb("messages",{method:"POST",body:{name:d.name.slice(0,100),email:d.email.slice(0,200),topic:(d.topic||"").slice(0,60),message:d.message.slice(0,2000)}}).catch(function(){})}
 var PAGES=["home","skills","projects","contact","case-ecommerce","case-dispatch"];
 function route(){var h=(location.hash||"").replace(/^#\/?/,"");if(PAGES.indexOf(h)<0)h="home";
 if(h!==lastTracked){track(h);lastTracked=h}
